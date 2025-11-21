@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Companion - Liquid Glass Design</title>
+    <meta name="description" content="Talk with your AI companion anytime you feel lonely or need someone to chat with.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ["class"],
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        border: "hsl(var(--border))",
+                        input: "hsl(var(--input))",
+                        ring: "hsl(var(--ring))",
+                        background: "hsl(var(--background))",
+                        foreground: "hsl(var(--foreground))",
+                        primary: {
+                            DEFAULT: "hsl(var(--primary))",
+                            foreground: "hsl(var(--primary-foreground))",
+                        },
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(255, 255, 255, 0.2)' },
+                            '50%': { boxShadow: '0 0 40px rgba(255, 255, 255, 0.5)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-5px)' },
+                            '75%': { transform: 'translateX(5px)' },
+                        }
+                    },
+                    animation: {
+                        float: 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        shake: 'shake 0.2s ease-in-out 0s 2',
+                    }
+                },
+            },
+        }
+    </script>
+
+    <style>
+        :root {
+            --background: 210 100% 97%;
+            --foreground: 210 40% 98%;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0f172a;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* The Mesh Background */
+        .liquid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            /* Updated background image URL */
+            background-image: url('https://i.pinimg.com/1200x/1a/6e/c3/1a6ec3245ad0b66777db47fe5297eb90.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        /* Optional overlay to ensure text readability if BG is too bright */
+        .liquid-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.1); 
+        }
+
+        /* The Main Card - Mimicking the "Liquid Glass" reference */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15); /* Slightly more opaque for contrast */
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Inner Tiles */
+        .glass-tile {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: background 0.3s ease;
+        }
+        .glass-tile:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Input Field Styling */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.5);
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Button Styling */
+        .btn-liquid {
+            background: white;
+            color: #1e293b;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-liquid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+        .btn-liquid:active {
+            transform: translateY(0);
+        }
+        
+        .btn-liquid-destructive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+
+    <!-- Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "react": "https://esm.sh/react@18.3.1",
+            "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+            "lucide-react": "https://esm.sh/lucide-react@0.462.0?deps=react@18.3.1",
+            "clsx": "https://esm.sh/clsx@2.1.1",
+            "tailwind-merge": "https://esm.sh/tailwind-merge@2.6.0",
+            "class-variance-authority": "https://esm.sh/class-variance-authority@0.7.1",
+            "@radix-ui/react-slot": "https://esm.sh/@radix-ui/react-slot@1.1.0?deps=react@18.3.1,react-dom@18.3.1",
+            "@radix-ui/react-toast": "https://esm.sh/@radix-ui/react-toast@1.2.2?deps=react@18.3.1,react-dom@18.3.1",
+            "@vapi-ai/web": "https://esm.sh/@vapi-ai/web@2.5.1"
+        }
+    }
+    </script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef, createContext, useContext, forwardRef, useMemo } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Mic, MicOff, MessageCircle, X, Activity, Heart, MessageSquare, Lock, ArrowRight } from 'lucide-react';
+        import { clsx } from 'clsx';
+        import { twMerge } from 'tailwind-merge';
+        import { Slot } from '@radix-ui/react-slot';
+        import * as ToastPrimitives from '@radix-ui/react-toast';
+        import { cva } from 'class-variance-authority';
+        import Vapi from '@vapi-ai/web';
+
+        // -----------------------------------------------------------------------------
+        // lib/utils.ts
+        // -----------------------------------------------------------------------------
+        function cn(...inputs) {
+            return twMerge(clsx(inputs));
+        }
+
+        // -----------------------------------------------------------------------------
+        // components/ui/toast.tsx (Simplified for Liquid Theme)
+        // -----------------------------------------------------------------------------
+        const ToastProvider = ToastPrimitives.Provider;
+        const ToastViewport = forwardRef(({ className, ...props }, ref) => (
+            <ToastPrimitives.Viewport
+                ref={ref}
+                className={cn(
+                    "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
+                    className
+                )}
+                {...props}
+            />
+        ));
+        ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
+
+        const toastVariants = cva(
+            "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-xl border border-white/20 bg-black/40 backdrop-blur-md p-4 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full text-white",
+            {
+                variants: {
+                    variant: {
+                        default: "border-white/20",
+                        destructive: "border-red-500/50 bg-red-900/50",
+                    },
+                },
+                defaultVariants: {
+                    variant: "default",
+                },
+            }
+        );
+
+        const Toast = forwardRef(({ className, variant, ...props }, ref) => {
+            return (
+                <ToastPrimitives.Root
+                    ref={ref}
+                    className={cn(toastVariants({ variant }), className)}
+                    {...props}
+                />
+            );
+        });
+        Toast.displayName = ToastPrimitives.Root.displayName;
+
+        const ToastClose = forwardRef(({ className, ...props }, ref) => (
+            <ToastPrimitives.Close
+                ref={ref}
+                className={cn(
+                    "absolute right-2 top-2 rounded-md p-1 text-white/50 opacity-0 transition-opacity group-hover:opacity-100 hover:text-white focus:opacity-100 focus:outline-none",
+                    className
+                )}
+                toast-close=""
+                {...props}
+            >
+                <X className="h-4 w-4" />
+            </ToastPrimitives.Close>
+        ));
+        ToastClose.displayName = ToastPrimitives.Close.displayName;
+
+        const ToastTitle = forwardRef(({ className, ...props }, ref) => (
+            <ToastPrimitives.Title
+                ref={ref}
+                className={cn("text-sm font-semibold", className)}
+                {...props}
+            />
+        ));
+        ToastTitle.displayName = ToastPrimitives.Title.displayName;
+
+        const ToastDescription = forwardRef(({ className, ...props }, ref) => (
+            <ToastPrimitives.Description
+                ref={ref}
+                className={cn("text-sm opacity-90", className)}
+                {...props}
+            />
+        ));
+        ToastDescription.displayName = ToastPrimitives.Description.displayName;
+
+        // -----------------------------------------------------------------------------
+        // hooks/use-toast.ts
+        // -----------------------------------------------------------------------------
+        const TOAST_LIMIT = 1;
+        const TOAST_REMOVE_DELAY = 1000000;
+
+        let count = 0;
+        function genId() {
+            count = (count + 1) % Number.MAX_SAFE_INTEGER;
+            return count.toString();
+        }
+
+        const toastTimeouts = new Map();
+
+        const addToRemoveQueue = (toastId) => {
+            if (toastTimeouts.has(toastId)) return;
+            const timeout = setTimeout(() => {
+                toastTimeouts.delete(toastId);
+                dispatch({ type: "REMOVE_TOAST", toastId });
+            }, TOAST_REMOVE_DELAY);
+            toastTimeouts.set(toastId, timeout);
+        };
+
+        const reducer = (state, action) => {
+            switch (action.type) {
+                case "ADD_TOAST":
+                    return {
+                        ...state,
+                        toasts: [action.toast, ...state.toasts].slice(0, TOAST_LIMIT),
+                    };
+                case "UPDATE_TOAST":
+                    return {
+                        ...state,
+                        toasts: state.toasts.map((t) =>
+                            t.id === action.toast.id ? { ...t, ...action.toast } : t
+                        ),
+                    };
+                case "DISMISS_TOAST": {
+                    const { toastId } = action;
+                    if (toastId) {
+                        addToRemoveQueue(toastId);
+                    } else {
+                        state.toasts.forEach((toast) => addToRemoveQueue(toast.id));
+                    }
+                    return {
+                        ...state,
+                        toasts: state.toasts.map((t) =>
+                            t.id === toastId || toastId === undefined ? { ...t, open: false } : t
+                        ),
+                    };
+                }
+                case "REMOVE_TOAST":
+                    if (action.toastId === undefined) {
+                        return { ...state, toasts: [] };
+                    }
+                    return {
+                        ...state,
+                        toasts: state.toasts.filter((t) => t.id !== action.toastId),
+                    };
+            }
+        };
+
+        const listeners = [];
+        let memoryState = { toasts: [] };
+
+        function dispatch(action) {
+            memoryState = reducer(memoryState, action);
+            listeners.forEach((listener) => listener(memoryState));
+        }
+
+        function toast({ ...props }) {
+            const id = genId();
+            const update = (props) => dispatch({ type: "UPDATE_TOAST", toast: { ...props, id } });
+            const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id });
+
+            dispatch({
+                type: "ADD_TOAST",
+                toast: {
+                    ...props,
+                    id,
+                    open: true,
+                    onOpenChange: (open) => {
+                        if (!open) dismiss();
+                    },
+                },
+            });
+
+            return { id, dismiss, update };
+        }
+
+        function useToast() {
+            const [state, setState] = useState(memoryState);
+            useEffect(() => {
+                listeners.push(setState);
+                return () => {
+                    const index = listeners.indexOf(setState);
+                    if (index > -1) listeners.splice(index, 1);
+                };
+            }, [state]);
+            return {
+                ...state,
+                toast,
+                dismiss: (toastId) => dispatch({ type: "DISMISS_TOAST", toastId }),
+            };
+        }
+
+        function Toaster() {
+            const { toasts } = useToast();
+            return (
+                <ToastProvider>
+                    {toasts.map(function ({ id, title, description, action, ...props }) {
+                        return (
+                            <Toast key={id} {...props}>
+                                <div className="grid gap-1">
+                                    {title && <ToastTitle>{title}</ToastTitle>}
+                                    {description && <ToastDescription>{description}</ToastDescription>}
+                                </div>
+                                {action}
+                                <ToastClose />
+                            </Toast>
+                        );
+                    })}
+                    <ToastViewport />
+                </ToastProvider>
+            );
+        }
+
+        // -----------------------------------------------------------------------------
+        // components/VoiceVisualizer.tsx
+        // -----------------------------------------------------------------------------
+        const VoiceVisualizer = ({ isActive, isSpeaking }) => {
+            const canvasRef = useRef(null);
+            const animationRef = useRef();
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return;
+
+                const draw = () => {
+                    const width = canvas.width;
+                    const height = canvas.height;
+                    ctx.clearRect(0, 0, width, height);
+
+                    if (!isActive) {
+                        animationRef.current = requestAnimationFrame(draw);
+                        return;
+                    }
+
+                    const barCount = 5;
+                    const barWidth = 4;
+                    const gap = 8;
+                    const centerX = width / 2;
+                    const centerY = height / 2;
+
+                    for (let i = 0; i < barCount; i++) {
+                        const x = centerX - ((barCount - 1) * (barWidth + gap)) / 2 + i * (barWidth + gap);
+                        let barHeight;
+                        if (isSpeaking) {
+                            barHeight = 10 + Math.random() * 30;
+                        } else {
+                            barHeight = 8 + Math.sin(Date.now() / 200 + i) * 5;
+                        }
+
+                        ctx.fillStyle = "white";
+                        ctx.globalAlpha = isSpeaking ? 1 : 0.6;
+                        ctx.fillRect(x, centerY - barHeight / 2, barWidth, barHeight);
+                        ctx.globalAlpha = 1;
+                    }
+                    animationRef.current = requestAnimationFrame(draw);
+                };
+                draw();
+                return () => {
+                    if (animationRef.current) cancelAnimationFrame(animationRef.current);
+                };
+            }, [isActive, isSpeaking]);
+
+            return (
+                <div className="h-full w-full flex items-center justify-center">
+                    <canvas ref={canvasRef} width={100} height={50} />
+                </div>
+            );
+        };
+
+        // -----------------------------------------------------------------------------
+        // components/LoginScreen.tsx
+        // -----------------------------------------------------------------------------
+        const LoginScreen = ({ onLogin }) => {
+            const [password, setPassword] = useState("");
+            const [error, setError] = useState(false);
+            const [isShaking, setIsShaking] = useState(false);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (password === "ash_2211") {
+                    onLogin();
+                } else {
+                    setError(true);
+                    setIsShaking(true);
+                    setTimeout(() => setIsShaking(false), 500);
+                }
+            };
+
+            const handleInput = (e) => {
+                setPassword(e.target.value);
+                if (error) setError(false);
+            };
+
+            return (
+                <div className="liquid-bg flex items-center justify-center min-h-screen p-4 font-sans">
+                     {/* Animated Floaters for consistency */}
+                    <div className="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-400/20 rounded-full blur-[100px] animate-float" />
+                    <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-yellow-300/10 rounded-full blur-[100px] animate-float" style={{animationDelay: '2s'}} />
+
+                    <div className={cn(
+                        "relative z-10 w-full max-w-[320px] glass-card rounded-[2rem] p-8 flex flex-col items-center text-center transition-transform duration-200",
+                        isShaking && "animate-shake"
+                    )}>
+                        <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-6 border border-white/20 backdrop-blur-sm">
+                            <Lock className="w-8 h-8 text-white" />
+                        </div>
+                        
+                        <h2 className="text-2xl font-bold text-white mb-2">Locked</h2>
+                        <p className="text-white/60 text-sm mb-8">Enter password to access companion</p>
+
+                        <form onSubmit={handleSubmit} className="w-full space-y-4">
+                            <div className="relative">
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={handleInput}
+                                    placeholder="Password"
+                                    className={cn(
+                                        "glass-input w-full px-4 py-3.5 rounded-xl text-center tracking-widest placeholder:tracking-normal placeholder:text-center",
+                                        error && "border-red-400/50 focus:border-red-400"
+                                    )}
+                                    autoFocus
+                                />
+                            </div>
+                            
+                            {error && (
+                                <p className="text-red-300 text-xs font-medium animate-in fade-in slide-in-from-top-1">
+                                    Incorrect password
+                                </p>
+                            )}
+
+                            <button 
+                                type="submit"
+                                className="btn-liquid w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 group mt-2"
+                            >
+                                <span>Unlock</span>
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // -----------------------------------------------------------------------------
+        // components/ChatInterface.tsx
+        // -----------------------------------------------------------------------------
+        const aiAvatar = "https://i.pinimg.com/736x/e8/9a/e7/e89ae7f2700b991d567c89fc6624c50a.jpg";
+        
+        const vapi = new Vapi("925bb32b-b6b3-4e9d-9da6-b4fe65ab733e");
+
+        const ChatInterface = () => {
+            const [isConnected, setIsConnected] = useState(false);
+            const [isSpeaking, setIsSpeaking] = useState(false);
+            const [message, setMessage] = useState("I'm listening...");
+            const { toast } = useToast();
+
+            useEffect(() => {
+                vapi.on("call-start", () => {
+                    setIsConnected(true);
+                    setMessage("Listening...");
+                });
+
+                vapi.on("call-end", () => {
+                    setIsConnected(false);
+                    setIsSpeaking(false);
+                    setMessage("Call ended");
+                });
+
+                vapi.on("speech-start", () => {
+                    setIsSpeaking(true);
+                });
+
+                vapi.on("speech-end", () => {
+                    setIsSpeaking(false);
+                });
+
+                vapi.on("message", (msg) => {
+                    if (msg.type === "transcript" && msg.transcriptType === "final") {
+                        // Could update a transcript state here if needed
+                    }
+                });
+
+                vapi.on("error", (error) => {
+                    console.error("Vapi error:", error);
+                    toast({
+                        title: "Connection Error",
+                        description: "Could not connect to AI.",
+                        variant: "destructive",
+                    });
+                });
+
+                return () => {
+                    vapi.stop();
+                };
+            }, [toast]);
+
+            const getRandomGreeting = () => {
+                const greetings = [
+                    "Hey there! I'm here to listen.",
+                    "Hi friend! Share what's on your mind.",
+                    "Hello! It's wonderful to hear from you.",
+                ];
+                return greetings[Math.floor(Math.random() * greetings.length)];
+            };
+
+            const toggleCall = async () => {
+                if (isConnected) {
+                    vapi.stop();
+                } else {
+                    try {
+                        await vapi.start({
+                            model: {
+                                provider: "openai",
+                                model: "gpt-4",
+                                messages: [
+                                    {
+                                        role: "system",
+                                        content: "You are a friendly, empathetic AI companion.",
+                                    },
+                                ],
+                            },
+                            voice: {
+                                provider: "11labs",
+                                voiceId: "8N2ng9i2uiUWqstgmWlH",
+                            },
+                            firstMessage: getRandomGreeting(),
+                        });
+                    } catch (error) {
+                        console.error("Failed to start call:", error);
+                        toast({
+                            title: "Could not start conversation",
+                            description: "Please check microphone permissions.",
+                            variant: "destructive",
+                        });
+                    }
+                }
+            };
+
+            return (
+                <div className="liquid-bg flex items-center justify-center min-h-screen p-4 font-sans">
+                    {/* Animated Floaters similar to the gradient lines in reference */}
+                    <div className="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-400/20 rounded-full blur-[100px] animate-float" />
+                    <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-yellow-300/10 rounded-full blur-[100px] animate-float" style={{animationDelay: '2s'}} />
+
+                    {/* Main Card */}
+                    <div className="relative z-10 w-[360px] sm:w-[400px] glass-card rounded-[2.5rem] p-8 flex flex-col items-center text-center">
+                        
+                        {/* Avatar Section */}
+                        <div className="relative mb-6">
+                            <div className={cn(
+                                "w-28 h-28 rounded-full p-1 bg-gradient-to-br from-white/40 to-white/10 shadow-lg",
+                                isSpeaking && "animate-pulse-glow"
+                            )}>
+                                <img
+                                    src={aiAvatar}
+                                    alt="AI Avatar"
+                                    className="w-full h-full rounded-full object-cover border-4 border-white/20"
+                                />
+                            </div>
+                            {/* Online Indicator */}
+                            {isConnected && (
+                                <div className="absolute bottom-1 right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-sm">
+                                    <div className="w-4 h-4 bg-green-400 rounded-full animate-pulse" />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Text Info */}
+                        <h1 className="text-2xl font-bold text-white mb-2 drop-shadow-sm">
+                            Your AI Companion
+                        </h1>
+                        <p className="text-white/80 text-sm mb-8 px-4 font-medium">
+                            "Always here to listen, chat, and support you"
+                        </p>
+
+                        {/* Glass Tiles (Stats/Status) */}
+                        <div className="w-full grid grid-cols-3 gap-3 mb-3">
+                            <div className="glass-tile rounded-2xl p-3 flex flex-col items-center justify-center aspect-square">
+                                <MessageSquare className="w-6 h-6 text-white/90 mb-1" />
+                                <span className="text-xs font-bold text-white">Chat</span>
+                                <span className="text-[10px] text-white/60">Ready</span>
+                            </div>
+                            <div className="glass-tile rounded-2xl p-3 flex flex-col items-center justify-center aspect-square">
+                                <Heart className="w-6 h-6 text-white/90 mb-1" />
+                                <span className="text-xs font-bold text-white">Mood</span>
+                                <span className="text-[10px] text-white/60">Calm</span>
+                            </div>
+                            <div className="glass-tile rounded-2xl p-3 flex flex-col items-center justify-center aspect-square">
+                                <Activity className="w-6 h-6 text-white/90 mb-1" />
+                                <span className="text-xs font-bold text-white">Status</span>
+                                <span className="text-[10px] text-white/60">{isConnected ? 'Active' : 'Idle'}</span>
+                            </div>
+                        </div>
+
+                        {/* Message / Visualizer Area (Wide Tiles) */}
+                        <div className="w-full grid grid-cols-1 gap-3 mb-8">
+                            <div className="glass-tile rounded-2xl p-4 min-h-[80px] flex items-center justify-center">
+                                {isConnected ? (
+                                    <VoiceVisualizer isActive={isConnected} isSpeaking={isSpeaking} />
+                                ) : (
+                                    <p className="text-sm text-white/90 font-medium">
+                                        Tap below to start conversation
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Action Button */}
+                        <button
+                            onClick={toggleCall}
+                            className={cn(
+                                "btn-liquid w-full py-4 rounded-full flex items-center justify-center gap-2 font-bold text-base tracking-wide",
+                                isConnected && "btn-liquid-destructive"
+                            )}
+                        >
+                            {isConnected ? (
+                                <>
+                                    <MicOff className="w-5 h-5" />
+                                    <span>End Session</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Mic className="w-5 h-5" />
+                                    <span>Start Talking</span>
+                                </>
+                            )}
+                        </button>
+
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+            // Check local storage or similar here if you wanted persistence, 
+            // but for now it is session based per request.
+
+            const handleLogin = () => {
+                setIsAuthenticated(true);
+            };
+
+            return (
+                <>
+                    {!isAuthenticated ? (
+                        <LoginScreen onLogin={handleLogin} />
+                    ) : (
+                        <ChatInterface />
+                    )}
+                    <Toaster />
+                </>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
